@@ -1,0 +1,120 @@
+project:
+  experiment_name: "bitirme_benchmark"
+  raw_dataset_dir: "dataset"
+  prepared_dir: "prepared_datasets"
+  output_dir: "experiments"
+  seed: 42
+
+hardware:
+  device: 0
+  workers: 2
+  amp: true
+  cache: false
+  deterministic: true
+
+training_defaults:
+  epochs: 100
+  patience: 25
+  cos_lr: true
+  optimizer: "auto"
+  close_mosaic: 10
+
+# "roboflow_preaugmented" assumes Roboflow already applied flip/rotate90/brightness/blur.
+# Switch to "raw_controlled" when exporting unaugmented raw images in Roboflow v2.
+augmentation_profile: "roboflow_preaugmented"
+
+augmentation_profiles:
+  roboflow_preaugmented:
+    mosaic: 0.0
+    mixup: 0.0
+    copy_paste: 0.0
+    degrees: 0.0
+    translate: 0.05
+    scale: 0.10
+    fliplr: 0.5
+    flipud: 0.0
+    hsv_h: 0.01
+    hsv_s: 0.10
+    hsv_v: 0.15
+    erasing: 0.0
+  raw_controlled:
+    mosaic: 0.3
+    mixup: 0.0
+    copy_paste: 0.0
+    degrees: 3.0
+    translate: 0.05
+    scale: 0.15
+    fliplr: 0.5
+    flipud: 0.5
+    hsv_h: 0.01
+    hsv_s: 0.15
+    hsv_v: 0.20
+    erasing: 0.0
+
+evaluation:
+  splits: ["val", "test"]
+  threshold_optimization_split: "val"
+  conf_grid:
+    start: 0.05
+    stop: 0.90
+    step: 0.05
+  max_fnr_target: 0.05
+  latency_warmup: 10
+  latency_runs: 50
+
+models:
+  - name: "yolo26s_det"
+    arch: "yolo"
+    task: "detect"
+    weights: "yolo26s.pt"
+    imgsz: 640
+    batch: 8
+    enabled: true
+
+  - name: "yolo11s_det"
+    arch: "yolo"
+    task: "detect"
+    weights: "yolo11s.pt"
+    imgsz: 640
+    batch: 8
+    enabled: true
+
+  - name: "rtdetr_l"
+    arch: "rtdetr"
+    task: "detect"
+    weights: "rtdetr-l.pt"
+    imgsz: 640
+    batch: 4
+    enabled: true
+
+  - name: "yolo26s_seg"
+    arch: "yolo"
+    task: "segment"
+    weights: "yolo26s-seg.pt"
+    imgsz: 640
+    batch: 8
+    enabled: true
+
+  - name: "yolo26m_det"
+    arch: "yolo"
+    task: "detect"
+    weights: "yolo26m.pt"
+    imgsz: 640
+    batch: 4
+    enabled: false
+
+  - name: "yolo11s_seg"
+    arch: "yolo"
+    task: "segment"
+    weights: "yolo11s-seg.pt"
+    imgsz: 640
+    batch: 8
+    enabled: false
+
+  - name: "yolo26s_hi_res"
+    arch: "yolo"
+    task: "detect"
+    weights: "yolo26s.pt"
+    imgsz: 960
+    batch: 4
+    enabled: false

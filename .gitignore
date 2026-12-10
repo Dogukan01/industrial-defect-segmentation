@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project datasets, experiments, and model artifacts
+dataset/
+prepared_datasets/
+experiments/
+runs/
+*.pt
+*.onnx
+*.engine
+*.cache
